@@ -1,0 +1,32 @@
+# ----------------------------------------------------------------------------
+# Copy this file to `config.toml` and fill in your keys:
+#     cp config.example.toml config.toml
+#
+# config.toml is gitignored and must NEVER be committed — it holds secrets.
+# ----------------------------------------------------------------------------
+
+[modal]
+# Create a token at https://modal.com/settings/tokens
+# Leave blank to instead use your global `modal setup` auth (~/.modal.toml).
+token_id = ""
+token_secret = ""
+
+[app]
+# The Modal app script that deploy.py deploys.
+script = "comfyui_modal.py"
+
+[volumes]
+# Named Modal Volumes used by the app (created automatically if missing).
+models = "comfyui-models"
+output = "comfyui-output"
+
+[sync]
+# Local folder sync.py downloads generations into.
+dest = "generations"
+
+# Optional — only needed to download gated/private models inside ComfyUI.
+[huggingface]
+token = ""
+
+[civitai]
+token = ""

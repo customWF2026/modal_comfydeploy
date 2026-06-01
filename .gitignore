@@ -1,0 +1,26 @@
+# --- SECRETS: never commit ---
+config.toml
+.modal.toml
+*.env
+.env
+
+# --- local Python env ---
+.venv/
+__pycache__/
+*.pyc
+
+# --- runtime artifacts ---
+*.log
+deploy*.log
+download*.log
+applogs.txt
+generations/
+*.safetensors
+*.ckpt
+
+# --- scratch / backups (not part of the framework) ---
+modal_original_backup.py
+checkenv.py
+
+# --- OS cruft ---
+.DS_Store
