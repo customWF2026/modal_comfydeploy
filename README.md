@@ -13,6 +13,9 @@ with [SageAttention](https://github.com/thu-ml/SageAttention) enabled.
 |------|---------|
 | `comfyui_modal.py` | The Modal app — builds the image, mounts volumes, serves the ComfyUI web UI |
 | `download_models.py`| Downloads the Wan 2.2 14B fp16 model set into the `comfyui-models` volume |
+| `comfyui_ideogram4_modal.py` | Modal app variant wired for the Ideogram 4.0 text-to-image workflow (ComfyUI + ComfyUI-Manager) |
+| `download_ideogram4.py` | Downloads the Ideogram 4.0 model set into the `comfyui-models` volume |
+| `reference/image_ideogram4_t2iapi.json` | The Ideogram 4.0 text-to-image workflow |
 | `deploy.py` | `modal deploy` (or `--serve`) using keys from `config.toml` |
 | `sync.py` | Pulls generated outputs from the Modal volume to `./generations` |
 | `appconfig.py` | Loads `config.toml` and exports credentials |
@@ -49,6 +52,34 @@ blank in `config.toml` and run `.venv/bin/modal setup` to use global auth.
 .venv/bin/python sync.py              # one-shot
 .venv/bin/python sync.py --watch      # keep syncing
 ```
+
+## Ideogram 4.0 (text-to-image)
+
+An alternative workflow using [Ideogram 4.0](https://huggingface.co/Comfy-Org/Ideogram-4)
+(open-weight, fp8) for high-quality text-to-image with structured/JSON control.
+
+```bash
+# 1. Download the Ideogram 4 model set into the volume (one-time, ~48 GB):
+#    ideogram4_fp8_scaled + ideogram4_unconditional_fp8_scaled (diffusion),
+#    qwen3vl_8b_fp8_scaled + gemma4_e4b_it_fp8_scaled (text encoders),
+#    flux2-vae (vae).
+.venv/bin/modal run download_ideogram4.py
+
+# 2. Deploy the Ideogram-4 web UI (ComfyUI >= 0.24.0 + ComfyUI-Manager):
+.venv/bin/modal serve comfyui_ideogram4_modal.py    # dev, live-reload
+.venv/bin/modal deploy comfyui_ideogram4_modal.py   # persistent URL
+#    (or set  script = "comfyui_ideogram4_modal.py"  under [app] in config.toml
+#     and use  python deploy.py  as usual)
+
+# 3. Open the URL, drag in reference/image_ideogram4_t2iapi.json, Queue.
+#    If ComfyUI flags missing nodes, use Manager → "Install Missing Custom
+#    Nodes", then refresh. (Baked-in node installs don't survive a cold start;
+#    re-run the install or bake them into the image for a persistent deploy.)
+```
+
+> The Ideogram 4 weights carry a **non-commercial** model license. Commercial use
+> needs a separate license from Ideogram. If the HF repo is gated for your
+> account, put a token under `[huggingface]` in `config.toml`.
 
 ## GPU / cost notes
 
